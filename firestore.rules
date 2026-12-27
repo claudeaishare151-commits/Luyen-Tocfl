@@ -7,21 +7,31 @@ service cloud.firestore {
       return "GMAIL_CUA_BAN@gmail.com";
     }
 
+    // Đăng nhập bằng Gmail thật, hoặc vào bằng mã mời (tài khoản ẩn danh)
     function daVao() {
-      return request.auth != null && request.auth.token.email != null && request.auth.token.email_verified == true;
+      return request.auth != null && request.auth.token.get('email', '') != '' && request.auth.token.get('email_verified', false) == true;
+    }
+    function vaoBangMa() {
+      return request.auth != null && request.auth.token.firebase.sign_in_provider == 'anonymous';
     }
     function laChu() {
       return daVao() && request.auth.token.email.lower() == gmailChu().lower();
     }
     function laMinh(m) {
-      return daVao() && request.auth.token.email.lower() == m;
+      return (daVao() && request.auth.token.email.lower() == m) || (vaoBangMa() && request.auth.uid == m);
     }
     function coTen(m) {
       return exists(/databases/$(database)/documents/duyet/$(m))
         && get(/databases/$(database)/documents/duyet/$(m)).data.ok == true;
     }
     function duocDuyet() {
-      return daVao() && coTen(request.auth.token.email.lower());
+      return (daVao() && coTen(request.auth.token.email.lower())) || (vaoBangMa() && coTen(request.auth.uid));
+    }
+
+    // Lần ghi này có thêm tên mình vào danh sách đã duyệt bằng đúng mã c, và trước đó chưa có tên
+    function ghiTen(m, c) {
+      return !exists(/databases/$(database)/documents/duyet/$(m))
+        && getAfter(/databases/$(database)/documents/duyet/$(m)).data.ma == c;
     }
 
     // Tiến độ học: ai chỉ đọc và ghi được của người đó
@@ -37,17 +47,34 @@ service cloud.firestore {
     match /xin/{m} {
       allow get: if laChu() || laMinh(m);
       allow list, delete: if laChu();
-      allow create, update: if laMinh(m)
+      allow create, update: if daVao() && laMinh(m)
         && request.resource.data.keys().hasOnly(['ten', 'loi', 't'])
         && request.resource.data.ten is string && request.resource.data.ten.size() <= 80
         && request.resource.data.loi is string && request.resource.data.loi.size() <= 400
         && request.resource.data.t is number;
     }
 
-    // Danh sách đã duyệt: chỉ chủ web sửa được
+    // Danh sách đã duyệt: chủ web sửa. Người có mã mời tự ghi tên mình vào được một lần, kèm trừ một lượt của mã
     match /duyet/{m} {
       allow get: if laChu() || laMinh(m);
       allow list, write: if laChu();
+      allow create: if laMinh(m)
+        && request.resource.data.keys().hasOnly(['ok', 'ten', 't', 'ma'])
+        && request.resource.data.ok == true
+        && request.resource.data.ten is string && request.resource.data.ten.size() <= 80
+        && request.resource.data.t is number
+        && request.resource.data.ma is string
+        && get(/databases/$(database)/documents/ma/$(request.resource.data.ma)).data.d < get(/databases/$(database)/documents/ma/$(request.resource.data.ma)).data.n
+        && getAfter(/databases/$(database)/documents/ma/$(request.resource.data.ma)).data.d == get(/databases/$(database)/documents/ma/$(request.resource.data.ma)).data.d + 1;
+    }
+
+    // Mã mời: chỉ chủ web xem, tạo và tắt. Người dùng mã chỉ cộng được một lượt, đúng lúc ghi tên mình
+    match /ma/{c} {
+      allow read, write: if laChu();
+      allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['d'])
+        && resource.data.d < resource.data.n
+        && request.resource.data.d == resource.data.d + 1
+        && ((daVao() && ghiTen(request.auth.token.email.lower(), c)) || (vaoBangMa() && ghiTen(request.auth.uid, c)));
     }
 
     // Máy đang dùng: mỗi tài khoản tối đa 2 máy
