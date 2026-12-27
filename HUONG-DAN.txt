@@ -1,0 +1,44 @@
+BẬT ĐĂNG NHẬP GMAIL CHO WEB RIÊNG (chừng 10 phút, không cần thẻ)
+
+Làm sau khi web riêng đã có link chạy được.
+
+1. Tạo dự án
+   Vào https://console.firebase.google.com, đăng nhập Gmail của bạn, tạo project mới, tên gì cũng được. Phần Google Analytics tắt đi cho nhanh.
+
+2. Lấy đoạn mã
+   Ở trang chính của project bấm biểu tượng Web </>, đặt tên app, bấm Register app.
+   Firebase hiện một đoạn có chữ firebaseConfig. Copy nguyên đoạn đó, dán vào cuối file dang-nhap.txt rồi lưu.
+   (Trên GitHub: mở file dang-nhap.txt, bấm cây bút, dán vào, bấm Commit changes.)
+
+3. Bật Gmail
+   Menu trái: Security > Authentication, thẻ Sign-in method, chọn Google, bật lên, chọn email hỗ trợ, bấm Save.
+
+4. Cho phép địa chỉ web
+   Cũng ở Authentication: thẻ Settings > Authorized domains > Add domain.
+   Gõ địa chỉ web, bỏ https:// và phần sau dấu / . Ví dụ: claudeaishare151-commits.github.io
+
+5. Tạo kho lưu tiến độ
+   Menu trái: Databases & Storage > Firestore > Create database. Chọn vùng gần Việt Nam (asia-southeast1), chọn Production mode, bấm Create.
+   Mở thẻ Rules, xóa hết chữ đang có, dán nội dung file firestore.rules, bấm Publish.
+   Nhờ bộ luật này mỗi người chỉ đọc và ghi được tiến độ của chính mình.
+
+6. Mở web, bấm "Đăng nhập" ở góc trên.
+
+BẬT AI (làm sau khi đăng nhập Gmail đã chạy)
+   1. Firebase, menu trái: AI Services > AI Logic > Get started, chọn Gemini Developer API (bản miễn phí).
+   2. Vào https://console.cloud.google.com/security/recaptcha, chọn đúng project, tạo khóa: loại Web, domain là địa chỉ web của bạn, không chọn kiểu ô tick. Copy mã khóa (bắt đầu bằng 6L).
+   3. Firebase: Security > App Check > Apps, chọn app web, chọn reCAPTCHA Enterprise, dán mã khóa, bấm Save.
+   4. Mở file dang-nhap.txt, thay chữ "chưa" ở dòng recaptcha bằng mã khóa đó, bấm Commit changes.
+   5. Firebase: AI Services > AI Logic > Settings, bật Authenticated-users mode để chỉ người đã đăng nhập mới dùng được AI.
+   Bản miễn phí có giới hạn lượt, dùng chung cho mọi người trên web. Google có thể đọc nội dung gửi cho AI bản miễn phí, và dịch vụ này dành cho người từ 18 tuổi.
+
+FACEBOOK (làm sau, không bắt buộc)
+   Vào https://developers.facebook.com tạo app, thêm Facebook Login, lấy App ID và App Secret.
+   Trong Firebase: Authentication > Sign-in method > Facebook, bật lên, dán App ID và App Secret vào đó, copy dòng OAuth redirect URI.
+   Dán dòng vừa copy vào Facebook Login > Settings > Valid OAuth Redirect URIs.
+   Chuyển app Facebook sang chế độ Live thì người khác mới đăng nhập được.
+   Cuối cùng sửa dòng "facebook: chưa" trong dang-nhap.txt thành "facebook: có".
+
+LƯU Ý
+   Bấm đăng nhập trong trình duyệt của Zalo hoặc Messenger hay bị Google chặn. Mở link bằng Safari hoặc Chrome.
+   App Secret của Facebook chỉ dán vào Firebase, đừng để trong file web hay gửi cho ai.

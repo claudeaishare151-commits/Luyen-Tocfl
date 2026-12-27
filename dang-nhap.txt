@@ -1,0 +1,30 @@
+CÀI ĐĂNG NHẬP GMAIL / FACEBOOK VÀ AI
+Mấy mã ở đây được phép để công khai. Đừng dán App Secret hay service account vào file này.
+
+facebook: chưa
+(bật xong Facebook trong Firebase thì sửa "chưa" thành "có")
+
+recaptcha: 6LdkZlEuAAAAAH16Zh1cJVfNCCORWA2GsxXkPZ5j
+(muốn có AI thì thay chữ "chưa" bằng mã reCAPTCHA, bắt đầu bằng 6L)
+
+Dán nguyên đoạn firebaseConfig mà Firebase đưa cho bạn vào dưới dòng gạch, rồi lưu lại.
+----------------------------------------
+
+const firebaseConfig = {
+  apiKey: "AIzaSyC61D8TCkPZQYHWfS0ZgPfgTeXuOZ9NNms",
+  authDomain: "luyenthitocfl-4136c.firebaseapp.com",
+  projectId: "luyenthitocfl-4136c",
+  storageBucket: "luyenthitocfl-4136c.firebasestorage.app",
+  messagingSenderId: "374240547715",
+  appId: "1:374240547715:web:72de91a4ef34a58cc45cb6",
+  measurementId: "G-VKFZB7B2SK"
+};
+const firebaseConfig = {
+  apiKey: "AIzaSyC61D8TCkPZQYHWfS0ZgPfgTeXuOZ9NNms",
+  authDomain: "luyenthitocfl-4136c.firebaseapp.com",
+  projectId: "luyenthitocfl-4136c",
+  storageBucket: "luyenthitocfl-4136c.firebasestorage.app",
+  messagingSenderId: "374240547715",
+  appId: "1:374240547715:web:72de91a4ef34a58cc45cb6",
+  measurementId: "G-VKFZB7B2SK"
+};

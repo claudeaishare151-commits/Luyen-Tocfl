@@ -1,0 +1,68 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // GMAIL CHỦ WEB: thay chữ trong ngoặc kép bằng Gmail của bạn, viết thường hết
+    function gmailChu() {
+      return "GMAIL_CUA_BAN@gmail.com";
+    }
+
+    function daVao() {
+      return request.auth != null && request.auth.token.email != null && request.auth.token.email_verified == true;
+    }
+    function laChu() {
+      return daVao() && request.auth.token.email.lower() == gmailChu().lower();
+    }
+    function laMinh(m) {
+      return daVao() && request.auth.token.email.lower() == m;
+    }
+    function coTen(m) {
+      return exists(/databases/$(database)/documents/duyet/$(m))
+        && get(/databases/$(database)/documents/duyet/$(m)).data.ok == true;
+    }
+    function duocDuyet() {
+      return daVao() && coTen(request.auth.token.email.lower());
+    }
+
+    // Tiến độ học: ai chỉ đọc và ghi được của người đó
+    match /hoc/{uid}/muc/{khoa} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['j', 't'])
+        && request.resource.data.j is string
+        && request.resource.data.j.size() < 950000;
+    }
+
+    // Yêu cầu xin vào học: ai gửi của người đó, chủ web xem hết
+    match /xin/{m} {
+      allow get: if laChu() || laMinh(m);
+      allow list, delete: if laChu();
+      allow create, update: if laMinh(m)
+        && request.resource.data.keys().hasOnly(['ten', 'loi', 't'])
+        && request.resource.data.ten is string && request.resource.data.ten.size() <= 80
+        && request.resource.data.loi is string && request.resource.data.loi.size() <= 400
+        && request.resource.data.t is number;
+    }
+
+    // Danh sách đã duyệt: chỉ chủ web sửa được
+    match /duyet/{m} {
+      allow get: if laChu() || laMinh(m);
+      allow list, write: if laChu();
+    }
+
+    // Máy đang dùng: mỗi tài khoản tối đa 2 máy
+    match /may/{m} {
+      allow get: if laChu() || laMinh(m);
+      allow list, delete: if laChu();
+      allow create, update: if laMinh(m) && (laChu() || duocDuyet())
+        && request.resource.data.keys().hasOnly(['a'])
+        && request.resource.data.a is list && request.resource.data.a.size() <= 2;
+    }
+
+    // Chìa khóa mở bài: chỉ chủ web và người đã duyệt đọc được
+    match /khoa/{k} {
+      allow get: if laChu() || duocDuyet();
+      allow list, write: if laChu();
+    }
+  }
+}
