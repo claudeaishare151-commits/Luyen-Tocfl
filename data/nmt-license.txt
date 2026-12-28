@@ -1,0 +1,1 @@
+nmt-*.mp3: tiếng mẫu cắt từ Audio-CMN (https://github.com/hugolpz/audio-cmn), người đọc Chen Wang và Yue Tan, Hugo Pierre Lopez, Nicolas Vion. Giấy phép CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Đã cắt khoảng lặng, chỉnh âm lượng, nén lại. Một số cụm từ và câu trong gói là giọng máy.
